@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+
+  aiLogs    AiLog[]
+}
+
+model AiLog {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  prompt      String
+  response    String
+  promptTokens   Int
+  responseTokens Int
+  latencyMs   Int
+  estCostUsd  Float
+  createdAt   DateTime @default(now())
+}
+
